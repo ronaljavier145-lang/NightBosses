@@ -1,0 +1,395 @@
+# config
+
+# modelos 3D
+modelos-3d: true
+models: auto
+
+animations:
+  entrance: true
+  death: true
+  bosses: true
+  minions: true
+  spells: true
+  weapons: true
+resource-pack:
+  url: "https://github.com/ronaljavier145-lang/NightBosses/releases/download/v1.0.0/NightBosses-pack.zip"
+  sha1: "c61fc64979a01f8b2930dee6e5b3aabab2dac6eb"
+  prompt: "Pack de los jefes"
+  force: false
+
+# horario
+schedule:
+  enabled: true
+  every-minutes: 45
+  times: []
+  days: []
+  timezone: ""
+min-players: 2
+
+# zona
+area:
+  world: ""
+  x: 0
+  z: 0
+  radius: 150
+
+# pelea
+spawn-in-protected-regions: true
+damage-in-protected-regions: true
+warning-seconds: 20
+lifetime-seconds: 600
+leash-radius: 40
+view-radius: 48
+phase-2-percent: 66
+phase-3-percent: 33
+rage-percent: 20
+
+boss-glow: true
+warning-rings: true
+
+difficulty:
+  phase-2-interval: 0.75
+  phase-3-interval: 0.55
+  rage-interval: 0.7
+  phase-speed: 1.12
+  rage-speed: 1.2
+
+# esbirros
+minions:
+  type: ZOMBIE
+  name: "&7Esbirro"
+  health: 20
+  damage: 3
+  max: 8
+
+abilities:
+  APLASTAR:
+    name: "Golpe aplastante"
+    damage: 1.0
+    radius: 6
+  RAYOS:
+    name: "Rayos"
+    damage: 0.75
+  LLUVIA:
+    name: "Lluvia de fuego"
+    damage: 1.0
+    fire-seconds: 3
+  ESBIRROS:
+    name: "Esbirros"
+    count: 3
+  ATRACCION:
+    name: "Atracción"
+    strength: 1.3
+  VENENO:
+    name: "Veneno"
+    seconds: 5
+  SALTO:
+    name: "Salto sombrío"
+  TUMBAS:
+    name: "Tumbas"
+    damage: 0.75
+    count: 5
+  CRISTALES:
+    name: "Cristales"
+    damage: 1.0
+  EMBESTIDA:
+    name: "Embestida"
+    damage: 1.25
+  INVOCAR:
+    name: "Invocación"
+    health: 40
+    damage: 6
+    mobs: ["SKELETON esqueleto", "WITCH bruja", "HUSK golem"]
+  EMPUJON:
+    name: "Onda de fuerza"
+    damage: 0.6
+    radius: 8
+    strength: 1.6
+  LAVA:
+    name: "Suelo de lava"
+    damage: 0.35
+    radius: 7
+    seconds: 6
+  VUELO:
+    name: "Vuelo"
+    distance: 12
+    height: 6
+    seconds: 5
+  DESLIZ:
+    name: "Paso veloz"
+    damage: 1.0
+
+damage-numbers: true
+live-ranking: true
+
+music:
+  enabled: true
+  range: 240
+  tracks:
+    rey: "nightbosses:music.rey 30"
+    guardian: "nightbosses:music.guardian 27.4"
+    bestia: "nightbosses:music.bestia 27.9"
+    mago: "nightbosses:music.mago 31"
+
+rage:
+  finisher: true
+  finisher-every-seconds: 20
+  finisher-damage: 1.0
+
+chest:
+  enabled: true
+  seconds: 60
+
+armor:
+  chance: 5
+  top-chance: 25
+  hide-stats: false
+  materials:
+    casco: NETHERITE_HELMET
+    peto: NETHERITE_CHESTPLATE
+    pantalon: NETHERITE_LEGGINGS
+    botas: NETHERITE_BOOTS
+  enchants:
+    - "protection 4"
+    - "unbreaking 3"
+  sets:
+    rey:
+      name: "&#7CFC9A&ldel Rey Zombi"
+      pieces:
+        casco: "&#7CFC9A&lCasco del Rey Zombi"
+        peto: "&#7CFC9A&lPeto del Rey Zombi"
+        pantalon: "&#7CFC9A&lPantalón del Rey Zombi"
+        botas: "&#7CFC9A&lBotas del Rey Zombi"
+      stats:
+        armadura: 5
+        dureza: 3
+        empuje: 0.1
+        corazones: 1
+        dano: 0
+        velocidad: 0
+        reduccion: 0
+      lore: ["&7Set completo: &aRegeneración"]
+      effects: ["regeneration 1"]
+    guardian:
+      name: "&#B983FF&ldel Guardián"
+      pieces:
+        casco: "&#B983FF&lCasco del Guardián"
+        peto: "&#B983FF&lPeto del Guardián"
+        pantalon: "&#B983FF&lPantalón del Guardián"
+        botas: "&#B983FF&lBotas del Guardián"
+      stats:
+        armadura: 5
+        dureza: 3
+        empuje: 0.1
+        corazones: 1
+        dano: 0
+        velocidad: 0
+        reduccion: 0
+      lore: ["&7Set completo: &dResistencia y visión nocturna"]
+      effects: ["resistance 1", "night_vision 1"]
+    bestia:
+      name: "&#FF6B6B&lde La Bestia"
+      pieces:
+        casco: "&#FF6B6B&lCasco de La Bestia"
+        peto: "&#FF6B6B&lPeto de La Bestia"
+        pantalon: "&#FF6B6B&lPantalón de La Bestia"
+        botas: "&#FF6B6B&lBotas de La Bestia"
+      stats:
+        armadura: 5
+        dureza: 3
+        empuje: 0.1
+        corazones: 1
+        dano: 0
+        velocidad: 0
+        reduccion: 0
+      lore: ["&7Set completo: &cFuerza y fuego"]
+      effects: ["strength 1", "fire_resistance 1"]
+    mago:
+      name: "&#5CF2FF&ldel Archimago"
+      pieces:
+        casco: "&#5CF2FF&lCasco del Archimago"
+        peto: "&#5CF2FF&lPeto del Archimago"
+        pantalon: "&#5CF2FF&lPantalón del Archimago"
+        botas: "&#5CF2FF&lBotas del Archimago"
+      stats:
+        armadura: 5
+        dureza: 3
+        empuje: 0.1
+        corazones: 1
+        dano: 0
+        velocidad: 0
+        reduccion: 0
+      lore: ["&7Set completo: &bVelocidad y salto"]
+      effects: ["speed 2", "jump_boost 2"]
+
+weapons:
+  enabled: true
+  chance: 3
+  top-chance: 15
+  damage: 8
+  cooldown-seconds: 12
+  maza:
+    enabled: true
+    material: MACE
+    damage: 22
+    name: "&#7CFC9A&lMaza del Rey Zombi"
+    lore:
+      - "&7Clic derecho: salta y revienta el suelo"
+      - "&7Golpea cayendo para un mazazo"
+    enchants:
+      - "density 3"
+      - "breach 2"
+      - "wind_burst 1"
+    radius: 5
+    leap: 1.15
+    damage-per-block: 3
+    jump-sound: "entity.wind_charge.wind_burst 1 0.8"
+    sound: "item.mace.smash_ground_heavy 1.5 0.8"
+  espada:
+    enabled: true
+    material: NETHERITE_SWORD
+    damage: 16
+    name: "&#B983FF&lEspada del Guardián"
+    lore:
+      - "&7Clic derecho: rayo que atraviesa"
+    enchants:
+      - "sharpness 6"
+      - "sweeping_edge 3"
+    range: 14
+    sound: "item.trident.thunder 1 1.6"
+  cuerno:
+    enabled: true
+    material: NETHERITE_SWORD
+    damage: 14
+    name: "&#FF6B6B&lCuerno de La Bestia"
+    lore:
+      - "&7Clic derecho: embestida de fuego"
+    enchants:
+      - "sharpness 5"
+      - "fire_aspect 2"
+      - "knockback 2"
+    radius: 2.5
+    dash: 1.8
+    fire-seconds: 4
+    sound: "entity.ravager.roar 1 1"
+  baculo:
+    enabled: true
+    material: NETHERITE_SWORD
+    damage: 15
+    name: "&#5CF2FF&lBáculo del Archimago"
+    lore:
+      - "&7Clic derecho: tormenta arcana"
+      - "&7Agachado + clic: onda protectora"
+    enchants:
+      - "sharpness 5"
+      - "looting 3"
+    range: 18
+    radius: 4
+    nova-radius: 6
+    sound: "entity.evoker.cast_spell 1 1.3"
+    impact-sound: "entity.illusioner.mirror_move 1.5 0.8"
+  enabled: true
+  material: TRIAL_KEY
+  name: "&#FFD166&lLlave: {boss}"
+  lore:
+    - "&7Clic derecho para invocarlo"
+voices:
+  mago:
+    roar: "entity.evoker.prepare_wololo 2.5 0.7"
+    step: "block.amethyst_block.chime 1 0.6"
+    slam: "entity.illusioner.cast_spell 2 0.8"
+  rey:
+    roar: "entity.zombie.ambient 2.5 0.5"
+    step: "entity.zombie.step 1 0.5"
+    slam: "block.anvil.land 1.5 0.5"
+  guardian:
+    roar: "entity.wither_skeleton.ambient 2.5 0.5"
+    step: "block.netherite_block.step 1.2 0.6"
+    slam: "item.trident.thunder 1.5 0.7"
+  bestia:
+    roar: "entity.ravager.roar 2.5 0.7"
+    step: "entity.ravager.step 1.2 0.7"
+    slam: "entity.warden.attack_impact 2 0.7"
+
+# premios
+min-damage-percent: 3
+top-extra-picks: [3, 2, 1]
+
+bossbar:
+  color: PURPLE
+  style: NOTCHED_10
+
+sounds:
+  lava: "item.bucket.empty_lava 2 0.6"
+  dash: "entity.breeze.slide 1.5 0.8"
+  rumble: "block.gravel.break 2 0.5"
+  incoming: "entity.wither.spawn 0.6 0.8"
+  spawn: "entity.lightning_bolt.thunder 2 0.7"
+  phase: "entity.ender_dragon.growl 1 0.8"
+  ability: "entity.evoker.prepare_attack 1.5 0.8"
+  slam: "entity.generic.explode 2 0.7"
+  defeated: "ui.toast.challenge_complete 2 1"
+
+menus:
+  list-title: "&#B983FF&lJefes"
+  edit-title: "&8Editar: {id}"
+  loot-title: "&#B983FF&lPremios del jefe"
+  filler:
+    material: BLACK_STAINED_GLASS_PANE
+    name: " "
+  help:
+    material: BOOK
+    name: "&#FFD166&lCómo se usa"
+    lore:
+      - "&7Shift + clic en tu inventario: &fañadir"
+      - "&7Con un item en el cursor, clic: &fponerlo"
+      - "&7Clic izquierdo / derecho: &f+1 / -1"
+      - "&7Shift + clic en el menú: &fquitar"
+      - "&7Se guarda solo. No pierdes tus items."
+
+messages:
+  arrival-title: "{boss}"
+  arrival-subtitle: "&7ha despertado"
+  ranking-bar: "&#FFD166{place}° &#FFFFFF{player} &#FF6B6B{damage}"
+  damage-number: "&#FFD166&l-{damage}"
+  finisher: "&#FF8A1E&l☠ ¡ATAQUE FINAL!"
+  chest-name: "&#FFD166&lCofre del jefe &7(clic derecho)"
+  chest-ready: "&#FFD166Cofre de premios en &#FFFFFF{x} {y} {z}&#FFD166. Tienes {seconds}s para abrirlo."
+  chest-empty: "&#B0B0B0No tienes premios en este cofre."
+  unknown-armor: "&#FF5A5F✖ Armadura no válida: &#FFFFFF{list}"
+  armor-drop: "&#FFD166&l★ &#FFFFFF{player} &#FFD166consiguió una pieza de armadura de {boss}&#FFD166."
+  prefix: "&#B983FF&l👹 Jefes &8» &r"
+  incoming: "&#FFD166¡{boss} &#FFD166aparecerá en &#FFFFFFX {x} &8/ &#FFFFFFZ {z} &#FFD166en {seconds} segundos!"
+  spawned: "&#FF6B6B&l¡{boss} &#FF6B6B&lha llegado! &#FFD166Está en &#FFFFFF{x} {y} {z}&#FFD166."
+  bossbar: "{boss} &8| &#FFFFFF{health}&7/{max} &8| &#B983FFFase {phase}"
+  phase-title: "&#FF6B6B&lFASE {phase}"
+  phase-subtitle: "{boss} &7se enfurece"
+  defeated: "&#7CFC9A&l¡{boss} &#7CFC9A&lha caído!"
+  ranking: "&#FFD166#{place} &#FFFFFF{player} &8- &#FF6B6B{damage} de daño"
+  reward: "&#7CFC9A✔ Recibiste &#FFFFFF{amount} &#7CFC9Apremio(s)."
+  too-little: "&#B0B0B0Hiciste muy poco daño para recibir premio."
+  dropped: "&#FFD166Inventario lleno: lo que sobra está a tus pies y solo tú puedes recogerlo."
+  escaped: "&#B0B0B0{boss} &#B0B0B0se ha marchado."
+  current: "&#FFD166{boss} &#FFD166está en &#FFFFFF{x} {y} {z}&#FFD166."
+  next: "&#FFD166Próximo jefe en &#FFFFFF{time}&#FFD166."
+  none: "&#B0B0B0No hay ningún jefe."
+  top-header: "&#FFD166&lMejores cazadores"
+  top-line: "&#FFD166#{place} &#FFFFFF{player} &8- &#FF6B6B{damage} daño &8- &#7CFC9A{wins} jefes"
+  running: "&#FF5A5F✖ Ya hay un jefe en curso."
+  unknown: "&#FF5A5F✖ Ese jefe no existe. Jefes: &#FFFFFF{list}"
+  peaceful: "&#FF5A5F✖ El mundo está en pacífico. Cambia la dificultad para sacar jefes."
+  failed: "&#FF5A5F✖ {boss} &#FF5A5Fno pudo aparecer en ese sitio."
+  rage-title: "&#FF8A1E&l¡MODO FURIA!"
+  rage-subtitle: "{boss} &7está fuera de sí"
+  trophy: "&#FFD166&l★ &#FFFFFF{player} &#FFD166consiguió el arma de {boss}&#FFD166."
+  cooldown: "&#B0B0B0Espera {seconds}s"
+  given: "&#7CFC9A✔ Entregado a &#FFFFFF{player} &#7CFC9Ax{amount}."
+  offline: "&#FF5A5F✖ Ese jugador no está conectado."
+  unknown-weapon: "&#FF5A5F✖ Arma no válida: &#FFFFFF{list}"
+  stopped: "&#B0B0B0Jefe retirado."
+  type-name: "&#FFD166Escribe en el chat el nombre nuevo (admite colores). Escribe &#FFFFFFcancelar &#FFD166para salir."
+  renamed: "&#7CFC9A✔ Nombre cambiado."
+  spot-set: "&#7CFC9A✔ Punto de aparición guardado."
+  no-permission: "&#FF5A5F✖ No tienes permiso."
+  player-only: "&#FF5A5FSolo jugadores."
+  reloaded: "&#7CFC9A✔ Configuración recargada."
