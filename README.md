@@ -24,7 +24,7 @@ Jefes en 3D para servidores Paper. No necesita ModelEngine: usa su propio paquet
 
 1. Usa Paper 26.3 con Java 25.
 2. Descarga el `.jar` desde [Releases](../../releases) y ponlo en `plugins`.
-3. Reinicia el servidor. El paquete de recursos se ofrece solo al entrar.
+3. Reinicia el servidor. El paquete de recursos es obligatorio: se pide al entrar y quien lo rechace no puede jugar.
 
 ## Comandos
 
