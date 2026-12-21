@@ -8,7 +8,7 @@ description: Jefes personalizados con ataques, fases y premios por dano.
 commands:
   boss:
     description: Jefes del servidor
-    usage: /boss [top | editar | spawn <id> | aqui <id> | llave <id> [jugador] [cantidad] | arma <arma> [jugador] | armadura <set> [jugador] | stop | reload]
+    usage: /boss [top | editar | spawn <id> | aqui <id> | setspawn <id> | delspawn <id> | horario <id|general> ... | wand | zona <id> [quitar] | llave <id> [jugador] [cantidad] | arma <arma> [jugador] | armadura <set> [jugador] | stop | reload]
     aliases: [jefe, bosses]
 
 permissions:

@@ -12,10 +12,10 @@ animations:
   spells: true
   weapons: true
 resource-pack:
-  url: "https://github.com/ronaljavier145-lang/NightBosses/releases/download/v1.0.0/NightBosses-pack.zip"
-  sha1: "c61fc64979a01f8b2930dee6e5b3aabab2dac6eb"
+  url: "https://github.com/ronaljavier145-lang/NightBosses/releases/download/v1.3.0/NightBosses-pack.zip"
+  sha1: "9e50c08e3a4ebf4f4f73c6b1e8ae58b401d5e370"
   prompt: "Pack de los jefes"
-  force: false
+  force: true
 
 # horario
 schedule:
@@ -390,6 +390,23 @@ messages:
   type-name: "&#FFD166Escribe en el chat el nombre nuevo (admite colores). Escribe &#FFFFFFcancelar &#FFD166para salir."
   renamed: "&#7CFC9A✔ Nombre cambiado."
   spot-set: "&#7CFC9A✔ Punto de aparición guardado."
+  spot-removed: "&#7CFC9A✔ {boss} &#7CFC9Avuelve a salir al azar."
+  spot-outside: "&#FFD166⚠ El punto de aparición está fuera de la zona: saldrá al azar dentro de ella."
+  wand: "&#FFD166✦ Varita entregada: clic izquierdo y derecho para marcar las dos esquinas."
+  corner: "&#B983FFEsquina {number}: &#FFFFFF{x} {y} {z}"
+  zone-missing: "&#FF5A5F✖ Marca primero las dos esquinas con &#FFFFFF/boss wand&#FF5A5F."
+  zone-set: "&#7CFC9A✔ Zona de {boss} &#7CFC9Aguardada: &#FFFFFF{zone}"
+  zone-removed: "&#7CFC9A✔ {boss} &#7CFC9Aya no tiene zona."
+  zone-info: "&#FFD166Zona de {boss}&#FFD166 &8| &7Keep inventory: &f{inventory} &8| &7PvP: &f{pvp} &8| &7Construir: &f{build} &8| &7Volar: &f{fly} &8| &7Activa: &f{when} &8| &7Efectos: &f{effects} &8| &7Bloqueados: &f{blocked}"
+  zone-help: "&#FF5A5F✖ Usa: &#FFFFFFinventario|pvp|construir|volar si|no &8| &#FFFFFFactiva pelea|siempre &8| &#FFFFFFefecto velocidad 1 30 5 &8| &#FFFFFFefecto quitar &8| &#FFFFFFbloquear|desbloquear [objeto]"
+  unknown-item: "&#FF5A5F✖ Toma el objeto en la mano o escribe su nombre (ej. &#FFFFFFender_pearl&#FF5A5F)."
+  item-blocked: "&#FF5A5F✖ Ese objeto no se puede usar en esta zona."
+  type-effect: "&#FFD166Escribe: &#FFFFFFefecto nivel cada dura &#FFD166(ej. &#FFFFFFoscuridad 1 30 5&#FFD166), &#FFFFFFquitar &#FFD166o &#FFFFFFcancelar&#FFD166."
+  outside-zone: "&#FF5A5F✖ Ese jefe solo sale en su zona: &#FFFFFF{zone}"
+  schedule-show: "&#FFD166{boss}&#FFD166: &#FFFFFF{when} &#FFD166| Días: &#FFFFFF{days}"
+  schedule-general: "&#B0B0B0{boss} &#B0B0B0usa el horario general."
+  schedule-help: "&#FF5A5F✖ Usa: &#FFFFFF18:00 21:30 &8| &#FFFFFFcada 60 &8| &#FFFFFFdias sabado domingo &8| &#FFFFFFquitar"
+  type-schedule: "&#FFD166Escribe el horario: &#FFFFFF18:00 21:30&#FFD166, &#FFFFFFcada 60&#FFD166, &#FFFFFFdias sabado domingo&#FFD166, &#FFFFFFquitar &#FFD166o &#FFFFFFcancelar&#FFD166."
   no-permission: "&#FF5A5F✖ No tienes permiso."
   player-only: "&#FF5A5FSolo jugadores."
   reloaded: "&#7CFC9A✔ Configuración recargada."
