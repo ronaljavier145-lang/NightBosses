@@ -13,6 +13,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 final class Boss {
 
@@ -34,6 +35,17 @@ final class Boss {
     int picks = 2;
     boolean scheduled = true;
     String spot = "";
+    String zone = "";
+    int every;
+    boolean keepInventory;
+    boolean pvp = true;
+    boolean build = true;
+    boolean flight = true;
+    boolean always;
+    final List<String> effects = new ArrayList<>();
+    final List<String> blocked = new ArrayList<>();
+    final List<String> times = new ArrayList<>();
+    final List<String> days = new ArrayList<>();
     String model = "";
     final Map<Ability, Integer> abilities = new EnumMap<>(Ability.class);
     final Map<EquipmentSlot, ItemStack> equipment = new EnumMap<>(EquipmentSlot.class);
@@ -61,6 +73,17 @@ final class Boss {
         boss.picks = Math.max(0, s.getInt("picks", boss.picks));
         boss.scheduled = s.getBoolean("scheduled", true);
         boss.spot = s.getString("spot", "");
+        boss.zone = s.getString("zone", "");
+        boss.every = Math.max(0, s.getInt("every-minutes", 0));
+        boss.times.addAll(s.getStringList("times"));
+        boss.days.addAll(s.getStringList("days"));
+        boss.keepInventory = s.getBoolean("zone-options.keep-inventory", false);
+        boss.pvp = s.getBoolean("zone-options.pvp", true);
+        boss.build = s.getBoolean("zone-options.build", true);
+        boss.flight = s.getBoolean("zone-options.fly", true);
+        boss.always = s.getBoolean("zone-options.always", false);
+        boss.effects.addAll(s.getStringList("zone-options.effects"));
+        boss.blocked.addAll(s.getStringList("zone-options.blocked-items"));
         boss.model = s.getString("model", "");
         for (Ability ability : Ability.values()) {
             int phase = s.getInt("abilities." + ability.name(), 0);
@@ -94,6 +117,17 @@ final class Boss {
         s.set("picks", picks);
         s.set("scheduled", scheduled);
         s.set("spot", spot);
+        s.set("zone", zone);
+        s.set("every-minutes", every);
+        s.set("times", new ArrayList<>(times));
+        s.set("days", new ArrayList<>(days));
+        s.set("zone-options.keep-inventory", keepInventory);
+        s.set("zone-options.pvp", pvp);
+        s.set("zone-options.build", build);
+        s.set("zone-options.fly", flight);
+        s.set("zone-options.always", always);
+        s.set("zone-options.effects", new ArrayList<>(effects));
+        s.set("zone-options.blocked-items", new ArrayList<>(blocked));
         s.set("model", model);
         abilities.forEach((ability, phase) -> s.set("abilities." + ability.name(), phase));
         equipment.forEach((slot, stack) -> s.set("equipment." + slot.name(), stack));
@@ -102,12 +136,13 @@ final class Boss {
     }
 
     void setSpot(Location at) {
-        spot = at == null ? "" : at.getWorld().getName() + ";" + at.getBlockX() + ";" + at.getBlockZ();
+        spot = at == null ? "" : at.getWorld().getName() + ";" + at.getBlockX() + ";" + at.getBlockY() + ";"
+                + at.getBlockZ();
     }
 
     Location spot() {
         String[] parts = spot.split(";");
-        if (parts.length != 3) {
+        if (parts.length != 3 && parts.length != 4) {
             return null;
         }
         World world = Bukkit.getWorld(parts[0]);
@@ -115,9 +150,67 @@ final class Boss {
             return null;
         }
         try {
-            return new Location(world, Integer.parseInt(parts[1]) + 0.5, 0, Integer.parseInt(parts[2]) + 0.5);
+            int y = parts.length == 4 ? Integer.parseInt(parts[2]) : 0;
+            return new Location(world, Integer.parseInt(parts[1]) + 0.5, y,
+                    Integer.parseInt(parts[parts.length - 1]) + 0.5);
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    boolean ownSchedule() {
+        return every > 0 || !times.isEmpty();
+    }
+
+    Schedule.Rule rule() {
+        return new Schedule.Rule(every, times, days);
+    }
+
+    void setZone(Location a, Location b) {
+        zone = a == null ? "" : a.getWorld().getName() + ";" + Math.min(a.getBlockX(), b.getBlockX()) + ";"
+                + Math.min(a.getBlockZ(), b.getBlockZ()) + ";" + Math.max(a.getBlockX(), b.getBlockX()) + ";"
+                + Math.max(a.getBlockZ(), b.getBlockZ());
+    }
+
+    private int[] bounds() {
+        String[] parts = zone.split(";");
+        if (parts.length != 5) {
+            return null;
+        }
+        try {
+            return new int[]{Integer.parseInt(parts[1]), Integer.parseInt(parts[2]),
+                    Integer.parseInt(parts[3]), Integer.parseInt(parts[4])};
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    World zoneWorld() {
+        return bounds() == null ? null : Bukkit.getWorld(zone.split(";")[0]);
+    }
+
+    boolean inZone(Location at) {
+        int[] b = bounds();
+        World world = zoneWorld();
+        if (b == null || world == null) {
+            return true;
+        }
+        return at.getWorld() == world && at.getBlockX() >= b[0] && at.getBlockZ() >= b[1]
+                && at.getBlockX() <= b[2] && at.getBlockZ() <= b[3];
+    }
+
+    Location randomInZone() {
+        int[] b = bounds();
+        World world = zoneWorld();
+        if (b == null || world == null) {
+            return null;
+        }
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        return new Location(world, random.nextInt(b[0], b[2] + 1) + 0.5, 0, random.nextInt(b[1], b[3] + 1) + 0.5);
+    }
+
+    String zoneText() {
+        int[] b = bounds();
+        return b == null ? "" : "X " + b[0] + " a " + b[2] + ", Z " + b[1] + " a " + b[3];
     }
 }

@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
@@ -25,6 +26,7 @@ public final class NightBossesPlugin extends JavaPlugin {
     private Editor editor;
     private Items weapons;
     private Chests chests;
+    private Zones zones;
 
     @Override
     public void onEnable() {
@@ -45,8 +47,12 @@ public final class NightBossesPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(weapons, this);
         getServer().getPluginManager().registerEvents(pack, this);
         Bukkit.getOnlinePlayers().forEach(pack::send);
+        zones = new Zones(this, text);
+        zones.watch(store, fight::fighting);
         items = new ItemMenu(this);
-        editor = new Editor(this, text, store, items, this::summonHere);
+
+        getServer().getPluginManager().registerEvents(zones, this);
+        editor = new Editor(this, text, store, items, this::summonHere, zones, this::setSchedule);
         getServer().getPluginManager().registerEvents(fight, this);
         getServer().getPluginManager().registerEvents(items, this);
         getServer().getPluginManager().registerEvents(editor, this);
@@ -65,14 +71,33 @@ public final class NightBossesPlugin extends JavaPlugin {
 
     private void second() {
         Bukkit.getOnlinePlayers().forEach(weapons::bonus);
-        if (fight.active() || !schedule.due()
-                || Bukkit.getOnlinePlayers().size() < getConfig().getInt("min-players")) {
+        zones.tick();
+        if (fight.active()) {
             return;
         }
-        List<Boss> pool = store.all().stream().filter(b -> b.scheduled).toList();
-        if (!pool.isEmpty()) {
+        List<Boss> own = store.all().stream().filter(b -> b.scheduled && b.ownSchedule()).toList();
+        List<Boss> pool = own.stream().filter(b -> schedule.due(b.id, b.rule())).toList();
+        if (schedule.due(Schedule.GENERAL, schedule.general()) && pool.isEmpty()) {
+            pool = store.all().stream().filter(b -> b.scheduled && !b.ownSchedule()).toList();
+        }
+        if (!pool.isEmpty() && Bukkit.getOnlinePlayers().size() >= getConfig().getInt("min-players")) {
             start(pool.get(ThreadLocalRandom.current().nextInt(pool.size())));
         }
+    }
+
+    private String nextSpawn() {
+        long best = Long.MAX_VALUE;
+        for (Boss boss : store.all()) {
+            if (boss.scheduled) {
+                best = Math.min(best, boss.ownSchedule() ? schedule.waiting(boss.id, boss.rule())
+                        : schedule.waiting(Schedule.GENERAL, schedule.general()));
+            }
+        }
+        return best == Long.MAX_VALUE ? null : Schedule.pretty(best);
+    }
+
+    private void restart(Boss boss) {
+        schedule.reset(boss.ownSchedule() ? boss.id : Schedule.GENERAL);
     }
 
     private boolean peaceful(World world) {
@@ -84,9 +109,12 @@ public final class NightBossesPlugin extends JavaPlugin {
     }
 
     private boolean start(Boss boss) {
-        schedule.reset();
+        restart(boss);
         Location spot = boss.spot();
-        Location target = spot != null ? spot : randomSpot();
+        Location target = spot != null && boss.inZone(spot) ? spot : boss.randomInZone();
+        if (target == null) {
+            target = randomSpot();
+        }
         if (peaceful(target.getWorld())) {
             return false;
         }
@@ -103,10 +131,14 @@ public final class NightBossesPlugin extends JavaPlugin {
             text.send(player, "peaceful");
             return false;
         }
-        schedule.reset();
+        if (!boss.inZone(player.getLocation())) {
+            text.send(player, "outside-zone", "zone", boss.zoneText());
+            return false;
+        }
+        restart(boss);
         Location front = player.getLocation().add(player.getLocation().getDirection().setY(0).multiply(5));
         boolean free = front.getBlock().isPassable() && front.clone().add(0, 1, 0).getBlock().isPassable();
-        fight.start(boss, (free ? front : player.getLocation()).toCenterLocation(), 3);
+        fight.start(boss, (free && boss.inZone(front) ? front : player.getLocation()).toCenterLocation(), 3);
         return true;
     }
 
@@ -148,6 +180,167 @@ public final class NightBossesPlugin extends JavaPlugin {
         text.send(sender, "given", "player", target.getName(), "amount", amount);
     }
 
+    private Boss named(CommandSender sender, String[] args) {
+        Boss boss = args.length > 1 ? store.get(args[1].toLowerCase(Locale.ROOT)) : null;
+        if (boss == null) {
+            text.send(sender, "unknown", "list", ids());
+        }
+        return boss;
+    }
+
+    private void spawnPoint(CommandSender sender, String sub, String[] args) {
+        Boss boss = named(sender, args);
+        if (boss == null) {
+            return;
+        }
+        if (sub.equals("delspawn")) {
+            boss.setSpot(null);
+            text.send(sender, "spot-removed", "boss", boss.name);
+        } else if (sender instanceof Player player) {
+            boss.setSpot(player.getLocation());
+            text.send(sender, "spot-set");
+            if (!boss.inZone(player.getLocation())) {
+                text.send(sender, "spot-outside");
+            }
+        } else {
+            text.send(sender, "player-only");
+            return;
+        }
+        store.save();
+    }
+
+    private void zone(CommandSender sender, String sub, String[] args) {
+        if (sub.equals("wand")) {
+            if (sender instanceof Player player) {
+                zones.give(player);
+            } else {
+                text.send(sender, "player-only");
+            }
+            return;
+        }
+        Boss boss = named(sender, args);
+        if (boss == null) {
+            return;
+        }
+        if (args.length > 2 && args[2].equalsIgnoreCase("quitar")) {
+            boss.setZone(null, null);
+            text.send(sender, "zone-removed", "boss", boss.name);
+            store.save();
+        } else if (args.length > 2) {
+            if (zones.option(sender, boss, List.of(args).subList(2, args.length))) {
+                store.save();
+            }
+        } else if (!(sender instanceof Player player)) {
+            text.send(sender, "player-only");
+        } else if (zones.assign(player, boss)) {
+            store.save();
+        }
+    }
+
+    private void timetable(CommandSender sender, String[] args) {
+        boolean general = args.length > 1 && args[1].equalsIgnoreCase("general");
+        Boss boss = general ? null : named(sender, args);
+        if (!general && boss == null) {
+            return;
+        }
+        List<String> rest = List.of(args).subList(2, args.length);
+        if (general) {
+            Schedule.Rule rule = schedule.general();
+            List<String> times = new ArrayList<>(rule.times());
+            List<String> days = new ArrayList<>(rule.days());
+            int every = change(sender, rest, rule.every(), times, days);
+            if (every < 0) {
+                return;
+            }
+            if (!rest.isEmpty()) {
+                getConfig().set("schedule.every-minutes", every);
+                getConfig().set("schedule.times", times);
+                getConfig().set("schedule.days", days);
+                saveConfig();
+                schedule.reset(Schedule.GENERAL);
+            }
+            report(sender, "general", new Schedule.Rule(every, times, days));
+        } else {
+            if (!rest.isEmpty() && !setSchedule(sender, boss, rest)) {
+                return;
+            }
+            if (boss.ownSchedule()) {
+                report(sender, boss.name, boss.rule());
+            } else {
+                text.send(sender, "schedule-general", "boss", boss.name);
+            }
+        }
+    }
+
+    private boolean setSchedule(CommandSender sender, Boss boss, List<String> words) {
+        List<String> times = new ArrayList<>(boss.times);
+        List<String> days = new ArrayList<>(boss.days);
+        int every = change(sender, words, boss.every, times, days);
+        if (every < 0) {
+            return false;
+        }
+        boss.every = every;
+        boss.times.clear();
+        boss.times.addAll(times);
+        boss.days.clear();
+        boss.days.addAll(days);
+        if (boss.ownSchedule()) {
+            boss.scheduled = true;
+        }
+        schedule.reset(boss.id);
+        store.save();
+        return true;
+    }
+
+    private int change(CommandSender sender, List<String> words, int every, List<String> times, List<String> days) {
+        if (words.isEmpty()) {
+            return every;
+        }
+        String first = words.get(0).toLowerCase(Locale.ROOT);
+        if (first.equals("quitar")) {
+            times.clear();
+            days.clear();
+            return 0;
+        }
+        if (first.equals("cada")) {
+            try {
+                int minutes = Integer.parseInt(words.get(1));
+                if (minutes > 0 && minutes <= 10080) {
+                    times.clear();
+                    return minutes;
+                }
+            } catch (RuntimeException ignored) {
+            }
+        } else if (first.equals("dias") || first.equals("días")) {
+            List<String> chosen = words.subList(1, words.size());
+            if (chosen.size() == 1 && chosen.get(0).equalsIgnoreCase("todos")) {
+                days.clear();
+                return every;
+            }
+            if (!chosen.isEmpty() && chosen.stream().allMatch(Schedule::day)) {
+                days.clear();
+                days.addAll(chosen.stream().map(d -> d.toLowerCase(Locale.ROOT)).toList());
+                return every;
+            }
+        } else if (words.stream().allMatch(w -> Schedule.time(w) != null)) {
+            times.clear();
+            times.addAll(words);
+            return 0;
+        }
+        text.send(sender, "schedule-help");
+        return -1;
+    }
+
+    private void report(CommandSender sender, String name, Schedule.Rule rule) {
+        String when = rule.every() > 0 ? "cada " + rule.every() + " min"
+                : rule.times().isEmpty() ? "nunca" : String.join(", ", rule.times());
+        if (rule.every() > 0 && !rule.times().isEmpty()) {
+            when += " y a las " + String.join(", ", rule.times());
+        }
+        text.send(sender, "schedule-show", "boss", name, "when", when,
+                "days", rule.days().isEmpty() ? "todos" : String.join(", ", rule.days()));
+    }
+
     private Location randomSpot() {
         String name = getConfig().getString("area.world", "");
         World world = name == null || name.isEmpty() ? null : Bukkit.getWorld(name);
@@ -180,7 +373,7 @@ public final class NightBossesPlugin extends JavaPlugin {
                 text.send(sender, "current", "boss", fight.bossName(), "x", at.getBlockX(), "y", at.getBlockY(),
                         "z", at.getBlockZ());
             } else {
-                String next = schedule.next();
+                String next = nextSpawn();
                 text.send(sender, next == null ? "none" : "next", "time", next);
             }
             return true;
@@ -235,6 +428,9 @@ public final class NightBossesPlugin extends JavaPlugin {
                     chests.give(target, weapons.armor(set));
                 }
             }
+            case "setspawn", "delspawn" -> spawnPoint(sender, sub, args);
+            case "horario" -> timetable(sender, args);
+            case "wand", "zona" -> zone(sender, sub, args);
             case "llave" -> give(sender, args, true);
             case "arma" -> give(sender, args, false);
             case "stop" -> {
@@ -262,7 +458,30 @@ public final class NightBossesPlugin extends JavaPlugin {
         boolean admin = sender.hasPermission("nightbosses.admin");
         List<String> options = List.of();
         if (args.length == 1) {
-            options = admin ? List.of("top", "editar", "spawn", "aqui", "llave", "arma", "armadura", "stop", "reload") : List.of("top");
+            options = admin ? List.of("top", "editar", "spawn", "aqui", "setspawn", "delspawn", "horario", "wand",
+                    "zona", "llave", "arma", "armadura", "stop", "reload") : List.of("top");
+        } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("horario")) {
+            options = new ArrayList<>(store.all().stream().map(b -> b.id).toList());
+            options.add("general");
+        } else if (args.length == 3 && admin && args[0].equalsIgnoreCase("horario")) {
+            options = List.of("cada", "dias", "quitar", "18:00");
+        } else if (args.length == 3 && admin && args[0].equalsIgnoreCase("zona")) {
+            options = List.of("inventario", "pvp", "construir", "volar", "efecto", "bloquear", "desbloquear", "activa", "info", "quitar");
+        } else if (args.length == 4 && admin && args[0].equalsIgnoreCase("zona")) {
+            options = switch (args[2].toLowerCase(Locale.ROOT)) {
+                case "efecto" -> {
+                    List<String> names = new ArrayList<>(Zones.effectNames());
+                    names.add("quitar");
+                    yield names;
+                }
+                case "activa" -> List.of("pelea", "siempre");
+                case "desbloquear" -> List.of("todos");
+                case "inventario", "pvp", "construir", "volar" -> List.of("si", "no");
+                default -> List.of();
+            };
+        } else if (args.length == 2 && admin && (args[0].equalsIgnoreCase("setspawn")
+                || args[0].equalsIgnoreCase("delspawn") || args[0].equalsIgnoreCase("zona"))) {
+            options = store.all().stream().map(b -> b.id).toList();
         } else if (args.length == 2 && admin
                 && (args[0].equalsIgnoreCase("spawn") || args[0].equalsIgnoreCase("aqui")
                 || args[0].equalsIgnoreCase("llave"))) {

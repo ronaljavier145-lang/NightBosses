@@ -126,6 +126,10 @@ final class Fight implements Listener {
         return mob != null ? mob.getLocation() : home;
     }
 
+    boolean fighting(Boss other) {
+        return boss != null && boss.id.equals(other.id);
+    }
+
     String bossName() {
         return boss == null ? "" : boss.name;
     }
@@ -363,6 +367,7 @@ final class Fight implements Listener {
                 .filter(p -> p.getGameMode() == GameMode.SURVIVAL || p.getGameMode() == GameMode.ADVENTURE)
                 .filter(p -> !p.isDead() && p.hasPermission("nightbosses.use"))
                 .filter(p -> p.getLocation().distanceSquared(at) <= radius * radius)
+                .filter(p -> boss.inZone(p.getLocation()))
                 .toList();
     }
 
@@ -377,7 +382,9 @@ final class Fight implements Listener {
             return;
         }
         double leash = plugin.getConfig().getDouble("leash-radius");
-        if (mob.getWorld() != home.getWorld() || mob.getLocation().distanceSquared(home) > leash * leash) {
+        boolean gone = boss.zoneWorld() != null ? !boss.inZone(mob.getLocation())
+                : mob.getWorld() != home.getWorld() || mob.getLocation().distanceSquared(home) > leash * leash;
+        if (gone) {
             mob.teleport(home);
         }
         double view = plugin.getConfig().getDouble("view-radius");
